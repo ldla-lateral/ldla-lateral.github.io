@@ -22,6 +22,10 @@ details.data.more-detail .plain-words { margin:10px auto 8px; }
 .abstract-section details.data { margin-top:0; }
 .abstract-section details.data p { margin-top:4px; }
 .result-card details.data { margin-top:16px; }
+.result-card .simgrid { margin:22px 0 10px; }
+.simgrid.single { grid-template-columns:minmax(0,1fr); max-width:620px; margin-inline:auto; }
+.clip-controls { text-align:center; margin:-18px 0 6px; }
+.slider-hint { margin-top:22px; }
 @media (max-width:760px) {
   .metrics-table.compact { font-size:13px; }
   .metrics-table.compact th, .metrics-table.compact td { padding:4px 6px; }
