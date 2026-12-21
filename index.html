@@ -8,7 +8,7 @@
   <link rel="icon" href="favicon.svg?v=20261221" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=20261221">
   <link rel="stylesheet" href="extra.css?v=20261221">
-  <link rel="stylesheet" href="simgrid.css?v=20261221">
+  <link rel="stylesheet" href="simgrid.css?v=20261221e">
   <script>window.MathJax = { tex: { inlineMath: [['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
 </head>
@@ -18,7 +18,7 @@
     <div class="nav-inner">
       <a class="wordmark" href="#top">Look-Down/Look-Ahead Lateral Control</a>
       <nav aria-label="Main navigation">
-        <a href="#videos">Video</a><a href="#simulations">Simulations</a><a href="#abstract">Abstract</a><a href="#idea">Key idea</a><a href="#results">Results</a><a href="#theory">Theory</a><a href="#citation">Citation</a>
+        <a href="#videos">Video</a><a href="#idea">Key idea</a><a href="#simulations">Simulations</a><a href="#results">Results</a><a href="#abstract">Abstract</a><a href="#theory">Theory</a><a href="#citation">Citation</a>
       </nav>
     </div>
   </header>
@@ -43,9 +43,52 @@
       </div>
     </section>
 
+    <section class="page-width section-space" id="idea" aria-labelledby="idea-title">
+      <h2 id="idea-title">Key idea in plain words</h2>
+      <ol class="plain-words">
+        <li><strong>Problem.</strong> Regulating the lateral position error at the look-ahead distance \(e_{yL}\) can achieve smooth steering behavior, but the look-ahead point does not coincide with the current lateral position of the vehicle, so a constraint on \(e_{yL}\) alone does not directly constrain the look-down lateral position error \(e_y\), and a longer look-ahead distance may lead to its violation.</li>
+        <li><strong>Model.</strong> The proposed combined look-down/look-ahead third-order lateral dynamics have both errors as states, so the constraint on \(e_y\) is imposed explicitly with a time-varying asymmetric barrier Lyapunov function (BLF) while \(e_{yL}\) is also controlled.</li>
+        <li><strong>Gain.</strong> When obstacles change the constraint rapidly, the conventional gain \(\gamma\) fluctuates rapidly; the smoothed adaptive gain \(\lambda_1\) remains small and varies smoothly while ensuring \(\lambda_1\ge\gamma\) (under the conditions in the Appendix).</li>
+        <li><strong>Result.</strong> In CarMaker co-simulations, the proposed method (Case 5) satisfied the lane constraint at all four tested look-ahead distances in Scenario 1; in Scenario 2, with static and dynamic obstacles, it satisfied the time-varying constraint while its steering rate remained within the prescribed rate limit.</li>
+      </ol>
+      <figure class="method-figure wide-figure">
+        <a class="figure-link" href="assets/key_idea.png?v=20261221b" target="_blank" rel="noopener" title="Open the full-size figure"><img src="assets/key_idea.png?v=20261221b" width="1380" height="648" alt="Left: top view of a lane with the path, a vehicle whose center of gravity (c.g.) is offset from the path by the look-down lateral position error e_y, and a point at look-ahead distance L whose offset from the path is the lateral position error at the look-ahead distance e_yL; the constraint between k_a(t) and minus k_b(t) narrows near an obstacle. Right: the third-order model as a chain from the input rate command omega through the rate saturation to the steering angle u, through the magnitude saturation to x3, x2 and x1, with the barrier Lyapunov function acting on x1 and the smoothed adaptive gain in the virtual input x2^d."></a>
+        <figcaption>Left: \(e_y\) is the look-down lateral position error from the c.g. of the vehicle to the path; \(e_{yL}\) is the lateral position error at the look-ahead distance \(L\). The constraint \(-k_b(t)\lt e_y\lt k_a(t)\) is determined based on the lane boundaries and obstacle positions. Right: the combined look-down/look-ahead third-order lateral dynamics, in which \(x_2=e_{yL}\) enters the dynamics of \(x_1=e_y\), with the smooth approximation \(\chi(u)\) of the input saturation and the input rate saturation \(\dot u=\chi_\omega(\omega)\) of the controller design (\(\bar u=0.6109\) rad, \(\bar\omega=0.6981\) rad/s, Table II). Schematic, not to scale.</figcaption>
+      </figure>
+      <details class="data symbols">
+        <summary>Symbols in the figure</summary>
+        <dl class="symbol-list">
+          <dt>\(e_y\)</dt><dd>look-down lateral position error from the c.g. of the vehicle to the path</dd>
+          <dt>\(e_{yL}\)</dt><dd>lateral position error at the look-ahead distance, \(e_{yL}=e_y+Le_\psi+\zeta\), where \(\zeta=\frac{\kappa}{2}L^2+\frac{1}{6V_x}\frac{d\dot\psi}{dx}L^3\) and \(\kappa\) is the curvature</dd>
+          <dt>\(e_\psi\)</dt><dd>heading angle error of the vehicle with respect to the path</dd>
+          <dt>\(L\)</dt><dd>look-ahead distance</dd>
+          <dt>\(V_x\)</dt><dd>longitudinal velocity, assumed to remain constant</dd>
+          <dt>\(k_a(t),\,k_b(t)\)</dt><dd>positive time-varying parameters, determined based on the lane boundaries and obstacle positions: \(-k_b\lt e_y\lt k_a\)</dd>
+          <dt>\(x_1,x_2,x_3\)</dt><dd>states of the combined look-down/look-ahead lateral dynamics: \(e_y\), \(e_{yL}\), \(\dot e_{yL}\); \(x_3\) is not directly measurable and is estimated by the extended state observer (ESO)</dd>
+          <dt>\(d_1,\bar d_2\)</dt><dd>lumped disturbances; \(W^{*T}S(Z)\) is the radial basis function neural network (RBFNN) approximation of the unknown function \(f(Z)\)</dd>
+          <dt>\(\gamma\)</dt><dd>conventional gain, \(\gamma=\sqrt{(\dot k_a/k_a)^2+(\dot k_b/k_b)^2+\underline\gamma}\); conventional time-varying BLF-based control uses \(\lambda_1=\gamma\)</dd>
+          <dt>\(\lambda_1\)</dt><dd>smoothed adaptive gain in the virtual input \(x_2^d\)</dd>
+          <dt>\(u,\ \bar u\)</dt><dd>steering angle and its maximum magnitude; \(\chi(u)=\bar u\tanh(u/\bar u)\) approximates the input saturation</dd>
+          <dt>\(\omega,\ \bar\omega\)</dt><dd>input rate command and the maximum magnitude of the input rate; \(\dot u=\chi_\omega(\omega)=\bar\omega\tanh(\omega/\bar\omega)\)</dd>
+        </dl>
+      </details>
+      <details class="data more-detail">
+        <summary>More detail: the model, the gain and the principle of Remark 2</summary>
+        <ol class="plain-words">
+        <li><strong>Model.</strong> The combined look-down/look-ahead third-order lateral dynamics have the states \(x_1=e_y\), \(x_2=e_{yL}\) and \(x_3=\dot e_{yL}\). Because \(\dot x_1=-\tfrac{V_x}{L}x_1+\tfrac{V_x}{L}x_2+d_1\), \(x_2\) enters the dynamics of \(x_1\), and its desired value \(x_2^d\) is designed as a virtual input. Since the look-down lateral position error is a state variable, its constraint can be explicitly imposed with a time-varying asymmetric barrier Lyapunov function (BLF) while the lateral position error at the look-ahead distance is also controlled.</li>
+        <li><strong>Gain.</strong> In conventional time-varying BLF-based control, \(\lambda_1=\gamma\), and \(\gamma\) depends on the derivative of the constraints. When obstacles are detected, \(\gamma\) fluctuates rapidly, so the control input may fluctuate rapidly and degrade yaw stability. The smoothed adaptive gain \(\lambda_1\) is designed to remain small and vary smoothly while ensuring \(\lambda_1\ge\gamma\) for stability (under the conditions in the Appendix); it can return to a small value when the derivative of the constraint is zero.</li>
+        <li><strong>Principle (Remark 2).</strong> The method does not simply drive both errors to zero. On a curved road, the geometric conflict between the lateral position error at the look-ahead distance and the look-down lateral position error makes it impossible for both to converge to zero simultaneously. The look-down lateral position error is therefore allowed to vary inside the constraint, so the vehicle may track toward the inner side of the curve (corner-cutting), while the lateral position error at the look-ahead distance is regulated as closely to zero as possible. For this, \(\lambda_1\) in \(x_2^d\) is kept small, and with \(p=6\) the barrier term \(\mu x_1^{2p-1}\) is weak near the origin but retains the barrier effect near the constraint boundary. There, the controller actively steers the current position of the vehicle back so that the constraint is satisfied, as in the corrective steering of Case 5 at \(L=16\) m in Scenario 1.</li>
+      </ol>
+      <figure class="method-figure">
+        <img src="assets/barrier_term.png?v=20261221c" width="768" height="432" alt="The barrier term mu times x1 to the power 2p minus 1 against x1 between minus 0.6 and 0.6 m, for p equal to 2 and p equal to 6. For p equal to 6 the term stays smaller near the origin and grows steeply near the constraint boundary.">
+        <figcaption>The barrier term of \(x_2^d\) in (30), \(\mu x_1^{2p-1}\) with \(\mu=1/(k^{2p}-x_1^{2p})\), for \(k_a=k_b=0.6\) m, with \(p=2\) (the smallest positive integer satisfying \(2p\ge4\)) and \(p=6\) (Table II). As \(p\) increases, the regulation effect becomes weaker near the origin, whereas the barrier effect is retained near the constraint boundary (Remark 2). Plotted from the formula, not from a simulation.</figcaption>
+      </figure>
+      </details>
+    </section>
+
     <section class="page-width section-space experiment-section" id="simulations" aria-labelledby="sim-title">
       <h2 id="sim-title">Simulations at a glance</h2>
-      <p class="section-description">Every simulation of the paper as a looping clip. The CarMaker view is on top; the plot below it is drawn from the simulation log at the same time. Shaded intervals: \(x_1=e_y\) violates its constraint. Clips play while they are on screen.</p>
+      <p class="section-description">Every simulation of the paper as a looping clip. Where a clip has a CarMaker view, it is on top and the plot below it is drawn from the simulation log at the same time; the clips marked "plots only" show the logs alone. Shaded intervals: \(x_1=e_y\) violates its constraint. Clips play while they are on screen.</p>
       <div class="media-group">
         <div class="media-group-header">
           <h3 class="media-group-title">Scenario 1 and Scenario 2</h3>
@@ -84,48 +127,6 @@
       </div>
     </section>
 
-    <section class="abstract-section section-space" id="abstract" aria-labelledby="abstract-title">
-      <div class="reading-width">
-        <h2 id="abstract-title">Abstract</h2>
-        <p>Safe autonomous driving requires accurate lateral control to track the intended path while accounting for lane boundaries and surrounding obstacles. To achieve smooth lateral motion, the look-ahead concept is often employed in lateral control. However, safety constraints are difficult to impose directly using only the lateral position error at the look-ahead distance because the look-ahead point does not coincide with the current lateral position of the vehicle. To resolve this problem, this paper proposes a time-varying constrained adaptive lateral control method for autonomous vehicles. To explicitly impose the look-down lateral position error constraint and improve damping performance, a combined look-down/look-ahead third-order lateral dynamics model is developed. Based on the proposed model, an adaptive constraint controller is designed using a time-varying asymmetric barrier Lyapunov function to satisfy the look-down lateral position error constraint. However, in conventional time-varying asymmetric barrier Lyapunov function-based controllers, the stabilization gain depends on constraint variations. Rapid constraint changes can induce rapid variations in the control input, which may degrade the yaw stability of the vehicle. A smoothed adaptive gain is therefore proposed to improve yaw stability and damping performance by maintaining a small gain magnitude and attenuating rapid gain variations. Through co-simulations using MATLAB/Simulink and CarMaker, the proposed method was demonstrated to effectively prevent lane departure and obstacle-related constraint violations compared to previous methods, while also improving driving comfort.</p>
-      </div>
-    </section>
-
-    <section class="page-width section-space" id="idea" aria-labelledby="idea-title">
-      <h2 id="idea-title">Key idea in plain words</h2>
-      <ol class="plain-words">
-        <li><strong>Problem.</strong> Regulating the lateral position error at the look-ahead distance \(e_{yL}\) near zero can improve damping performance and achieve smooth steering behavior. However, the look-ahead point does not coincide with the current lateral position of the vehicle, so a constraint imposed only on \(e_{yL}\) does not directly constrain the look-down lateral position error \(e_y\). A longer look-ahead distance may then lead to violations of the look-down lateral position error constraint set by the lane boundaries and obstacles.</li>
-        <li><strong>Model.</strong> The combined look-down/look-ahead third-order lateral dynamics have the states \(x_1=e_y\), \(x_2=e_{yL}\) and \(x_3=\dot e_{yL}\). Because \(\dot x_1=-\tfrac{V_x}{L}x_1+\tfrac{V_x}{L}x_2+d_1\), \(x_2\) enters the dynamics of \(x_1\), and its desired value \(x_2^d\) is designed as a virtual input. Since the look-down lateral position error is a state variable, its constraint can be explicitly imposed with a time-varying asymmetric barrier Lyapunov function (BLF) while the lateral position error at the look-ahead distance is also controlled.</li>
-        <li><strong>Gain.</strong> In conventional time-varying BLF-based control, \(\lambda_1=\gamma\), and \(\gamma\) depends on the derivative of the constraints. When obstacles are detected, \(\gamma\) fluctuates rapidly, so the control input may fluctuate rapidly and degrade yaw stability. The smoothed adaptive gain \(\lambda_1\) is designed to remain small and vary smoothly while ensuring \(\lambda_1\ge\gamma\) for stability (under the conditions in the Appendix); it can return to a small value when the derivative of the constraint is zero.</li>
-        <li><strong>Principle (Remark 2).</strong> The method does not simply drive both errors to zero. On a curved road, the geometric conflict between the lateral position error at the look-ahead distance and the look-down lateral position error makes it impossible for both to converge to zero simultaneously. The look-down lateral position error is therefore allowed to vary inside the constraint, so the vehicle may track toward the inner side of the curve (corner-cutting), while the lateral position error at the look-ahead distance is regulated as closely to zero as possible. For this, \(\lambda_1\) in \(x_2^d\) is kept small, and with \(p=6\) the barrier term \(\mu x_1^{2p-1}\) is weak near the origin but retains the barrier effect near the constraint boundary. There, the controller actively steers the current position of the vehicle back so that the constraint is satisfied, as in the corrective steering of Case 5 at \(L=16\) m in Scenario 1.</li>
-      </ol>
-      <figure class="method-figure">
-        <img src="assets/barrier_term.png?v=20261221" width="768" height="432" alt="The barrier term mu times x1 to the power 2p minus 1 against x1 between minus 0.6 and 0.6 m, for p equal to 1 and p equal to 6. For p equal to 6 the term is small near the origin and grows steeply near the constraint boundary.">
-        <figcaption>The barrier term of \(x_2^d\) in (30), \(\mu x_1^{2p-1}\) with \(\mu=1/(k^{2p}-x_1^{2p})\), for \(k_a=k_b=0.6\) m. As \(p\) increases, the regulation effect becomes weaker near the origin, whereas the barrier effect is retained near the constraint boundary (Remark 2); \(p=6\) in Table II. Plotted from the formula, not from a simulation.</figcaption>
-      </figure>
-      <figure class="method-figure wide-figure">
-        <img src="assets/key_idea.png?v=20261221b" width="1380" height="648" alt="Left: top view of a lane with the path, a vehicle whose center of gravity (c.g.) is offset from the path by the look-down lateral position error e_y, and a point at look-ahead distance L whose offset from the path is the lateral position error at the look-ahead distance e_yL; the constraint between k_a(t) and minus k_b(t) narrows near an obstacle. Right: the third-order model as a chain from the input rate command omega through the rate saturation to the steering angle u, through the magnitude saturation to x3, x2 and x1, with the barrier Lyapunov function acting on x1 and the smoothed adaptive gain in the virtual input x2^d.">
-        <figcaption>Left: \(e_y\) is the look-down lateral position error from the c.g. of the vehicle to the path; \(e_{yL}\) is the lateral position error at the look-ahead distance \(L\). The constraint \(-k_b(t)\lt e_y\lt k_a(t)\) is determined based on the lane boundaries and obstacle positions. Right: the combined look-down/look-ahead third-order lateral dynamics, in which \(x_2=e_{yL}\) enters the dynamics of \(x_1=e_y\), with the smooth approximation \(\chi(u)\) of the input saturation and the input rate saturation \(\dot u=\chi_\omega(\omega)\) of the controller design (\(\bar u=0.6109\) rad, \(\bar\omega=0.6981\) rad/s, Table II). Schematic, not to scale.</figcaption>
-      </figure>
-      <details class="data symbols">
-        <summary>Symbols in the figure</summary>
-        <dl class="symbol-list">
-          <dt>\(e_y\)</dt><dd>look-down lateral position error from the c.g. of the vehicle to the path</dd>
-          <dt>\(e_{yL}\)</dt><dd>lateral position error at the look-ahead distance, \(e_{yL}=e_y+Le_\psi+\zeta\)</dd>
-          <dt>\(e_\psi\)</dt><dd>heading angle error of the vehicle with respect to the path</dd>
-          <dt>\(L\)</dt><dd>look-ahead distance</dd>
-          <dt>\(V_x\)</dt><dd>longitudinal velocity, assumed to remain constant</dd>
-          <dt>\(k_a(t),\,k_b(t)\)</dt><dd>positive time-varying parameters, determined based on the lane boundaries and obstacle positions: \(-k_b\lt e_y\lt k_a\)</dd>
-          <dt>\(x_1,x_2,x_3\)</dt><dd>states of the combined look-down/look-ahead lateral dynamics: \(e_y\), \(e_{yL}\), \(\dot e_{yL}\); \(x_3\) is not directly measurable and is estimated by the extended state observer (ESO)</dd>
-          <dt>\(d_1,\bar d_2\)</dt><dd>lumped disturbances; \(W^{*T}S(Z)\) is the radial basis function neural network (RBFNN) approximation of the unknown function \(f(Z)\)</dd>
-          <dt>\(\gamma\)</dt><dd>conventional gain, \(\gamma=\sqrt{(\dot k_a/k_a)^2+(\dot k_b/k_b)^2+\underline\gamma}\); conventional time-varying BLF-based control uses \(\lambda_1=\gamma\)</dd>
-          <dt>\(\lambda_1\)</dt><dd>smoothed adaptive gain in the virtual input \(x_2^d\)</dd>
-          <dt>\(u,\ \bar u\)</dt><dd>steering angle and its maximum magnitude; \(\chi(u)=\bar u\tanh(u/\bar u)\) approximates the input saturation</dd>
-          <dt>\(\omega,\ \bar\omega\)</dt><dd>input rate command and the maximum magnitude of the input rate; \(\dot u=\chi_\omega(\omega)=\bar\omega\tanh(\omega/\bar\omega)\)</dd>
-        </dl>
-      </details>
-    </section>
-
     <section class="page-width section-space experiment-section" id="results" aria-labelledby="results-title">
       <h2 id="results-title">Results</h2>
       <p class="section-description">The control algorithm runs in MATLAB/Simulink, and CarMaker simulates the vehicle (Audi R8 model) and the road, with road, inertial and object sensors. When no obstacles are detected, the look-down lateral position error constraint is set to 0.6 m, considering the road width and the vehicle width. When obstacles are detected, the object sensor measures the lateral relative distance between the vehicle and the obstacle, and the time-varying asymmetric constraint is generated in real time from the object sensor data and the lane width. Simulations are conducted for five cases:</p>
@@ -152,16 +153,20 @@
           <label>Look-ahead distance <input type="range" min="0" max="3" step="1" value="3"> <output></output></label>
         </div>
         <p class="note">Since \(x_2\) tends to converge toward zero in both cases, the two cases track toward the inner side of the curve as \(L\) increases. At \(L=16\) m, \(x_1\) of Case 1 violates the lane constraint, while Case 5 remains within the lane; the oscillations in its steering angle and yaw rate result from corrective steering to counteract the corner-cutting tendency and prevent lane departure. Case 5 satisfies the lane constraint for all tested look-ahead distances.</p>
-        <div class="choice-table">
-          <table class="metrics-table compact">
-            <thead><tr><th>Largest \(x_1\) over 0–12 s [m] (lane constraint 0.6 m)</th><th>\(L=4\) m</th><th>\(L=8\) m</th><th>\(L=12\) m</th><th>\(L=16\) m</th></tr></thead>
-            <tbody>
-              <tr><td>Case 1</td><td>0.037</td><td>0.159</td><td>0.395</td><td>0.737</td></tr>
-              <tr><td>Case 5 (proposed)</td><td>0.043</td><td>0.150</td><td>0.333</td><td>0.497</td></tr>
-            </tbody>
-          </table>
-          <p class="table-note">Computed from the simulation logs of Fig. 3; the paper shows these runs as plots.</p>
-        </div>
+        <p class="section-description">At \(L=16\) m, the largest \(|x_1|\) over 0–12 s is 0.737 m in Case 1 and 0.497 m in Case 5, against the lane constraint of 0.6 m (computed from the simulation logs of Fig. 3).</p>
+        <details class="data">
+          <summary>Largest \(|x_1|\) at all four look-ahead distances</summary>
+          <div class="choice-table">
+            <table class="metrics-table compact">
+              <thead><tr><th>Largest \(|x_1|\) over 0–12 s [m] (lane constraint 0.6 m)</th><th>\(L=4\) m</th><th>\(L=8\) m</th><th>\(L=12\) m</th><th>\(L=16\) m</th></tr></thead>
+              <tbody>
+                <tr><td>Case 1</td><td>0.037</td><td>0.159</td><td>0.395</td><td>0.737</td></tr>
+                <tr><td>Case 5 (proposed)</td><td>0.043</td><td>0.150</td><td>0.333</td><td>0.497</td></tr>
+              </tbody>
+            </table>
+            <p class="table-note">Computed from the simulation logs of Fig. 3; the paper shows these runs as plots.</p>
+          </div>
+        </details>
       </article>
 
       <article class="result-card" id="scenario2" aria-labelledby="s2-title">
@@ -169,24 +174,38 @@
         <h3 class="media-group-title" id="s2-title">Static and dynamic obstacles on a CarMaker road model at 70 km/h</h3>
         <p class="section-description">Road model embedded in CarMaker, with a minimum radius of 45 m; the look-ahead distance is \(L=5\) m for Cases 2, 4 and 5. The static obstacles appear from 7 s to 10 s and the dynamic obstacle from 65 s to 80 s; the time-varying asymmetric constraint is generated in real time. Cases 2, 3 and 5 are used for the primary comparison; Case 4 isolates the effect of the proposed smoothed adaptive gain \(\lambda_1\).</p>
         <figure class="wide-figure route-figure">
-          <img src="assets/s2_route.jpg?v=20261221" width="1000" height="999" alt="Route of Scenario 2 in CarMaker.">
+          <img src="assets/s2_route.jpg?v=20261221c" width="1000" height="999" alt="Route of Scenario 2 in CarMaker.">
           <figcaption>Route of Scenario 2 (Fig. 7 of the paper).</figcaption>
         </figure>
         <figure class="wide-figure">
           <img src="assets/s2_comfort.png?v=20261221" width="1080" height="1104" alt="Scenario 2 over 0 to 140 s: steering angle, lateral acceleration, lateral jerk and steering rate of Cases 2, 3 and 5, with the rate limit of plus and minus 0.6981 rad/s.">
-          <figcaption>Steering angle, lateral acceleration, lateral jerk and steering rate over the whole route (Figs. 14–17). Case 3 shows larger oscillations and more rapid steering variations than Cases 2 and 5, and therefore more abrupt variations in lateral acceleration and larger lateral jerk. The steering rates of Cases 2 and 3 exceed the prescribed rate limit; the steering rate in Case 5 remains within it.</figcaption>
+          <figcaption>Steering angle, lateral acceleration, lateral jerk and steering rate over the whole route (Figs. 14–17). Case 3 shows larger oscillations and more rapid steering variations than Cases 2 and 5, and therefore more abrupt variations in lateral acceleration and larger lateral jerk. Case 5 satisfies the time-varying constraint while maintaining damping performance comparable to that of Case 2. The steering rates of Cases 2 and 3 exceed the prescribed rate limit; the steering rate in Case 5 remains within it. In the jerk and steering-rate panels, values beyond ±24 g/s and ±1.75 rad/s are clipped.</figcaption>
         </figure>
         <div class="choice-table">
-          <table class="metrics-table">
-            <thead><tr><th>0–140 s</th><th>\(x_1\) violates the constraint</th><th>Smallest margin [m]</th><th>Time above the rate limit [s]</th><th>Peak \(|a_y|\) [m/s²]</th><th>RMS \(a_y\) [m/s²]</th></tr></thead>
+          <table class="metrics-table compact">
+            <thead><tr><th>0–140 s</th><th>\(x_1\) violates the constraint</th><th>Smallest margin [m]</th><th>Time above the rate limit [s]</th></tr></thead>
             <tbody>
-              <tr><td>Case 2</td><td>8.72–8.91 s, 73.67–78.26 s</td><td>−0.423</td><td>0.29</td><td>8.73</td><td>3.47</td></tr>
-              <tr><td>Case 3</td><td>none</td><td>0.157</td><td>1.19</td><td>9.41</td><td>3.59</td></tr>
-              <tr><td>Case 5 (proposed)</td><td>none</td><td>0.056</td><td>0.00</td><td>8.67</td><td>3.49</td></tr>
+              <tr><td>Case 2</td><td>8.72–8.91 s, 73.67–78.26 s</td><td>−0.423</td><td>0.29</td></tr>
+              <tr><td>Case 3</td><td>none</td><td>0.157</td><td>1.19</td></tr>
+              <tr><td>Case 5 (proposed)</td><td>none</td><td>0.056</td><td>0.00</td></tr>
             </tbody>
           </table>
           <p class="table-note">Computed from the simulation logs over 0–140 s, the interval of the paper's figures; the paper reports these runs as plots (Figs. 11–17). Margin \(=\min(k_a-x_1,\;x_1+k_b)\); a negative value means \(x_1\) violated the constraint. Rate limit: \(\bar\omega=0.6981\) rad/s (Table II).</p>
         </div>
+        <details class="data">
+          <summary>Lateral acceleration over 0–140 s</summary>
+          <div class="choice-table">
+            <table class="metrics-table compact">
+              <thead><tr><th>0–140 s</th><th>Peak \(|a_y|\) [m/s²]</th><th>RMS \(a_y\) [m/s²]</th></tr></thead>
+              <tbody>
+                <tr><td>Case 2</td><td>8.73</td><td>3.47</td></tr>
+                <tr><td>Case 3</td><td>9.41</td><td>3.59</td></tr>
+                <tr><td>Case 5 (proposed)</td><td>8.67</td><td>3.49</td></tr>
+              </tbody>
+            </table>
+            <p class="table-note">Computed from the same simulation logs over 0–140 s; the paper shows the lateral acceleration as a plot (Fig. 15).</p>
+          </div>
+        </details>
       </article>
 
       <article class="result-card" id="gain" aria-labelledby="gain-title">
@@ -197,7 +216,7 @@
           <img src="assets/s2_gain.png?v=20261221" width="1080" height="672" alt="Gamma (solid) and lambda_1 (dashed) in Case 5 over 0 to 140 s, with zoomed views of 8 to 9.5 s and 63 to 82 s. Gamma changes immediately in response to variations in the constraint rate, whereas lambda_1 varies smoothly while satisfying lambda_1 greater than or equal to gamma.">
           <figcaption>Smoothed adaptive gain in Case 5 over the whole route and in the two obstacle intervals, with the time ranges of Fig. 20. In this log \(\lambda_1-\gamma\) stays positive; its smallest value is 0.001.</figcaption>
         </figure>
-        <p class="section-description">To investigate the effect of the smoothed adaptive gain, Cases 4 and 5 are compared; Case 4 uses the same proposed model with \(\gamma\) instead of \(\lambda_1\) in \(x_2^d\). \(\gamma\) in Case 4 exhibits large fluctuations in response to rapidly changing constraints. These fluctuations are propagated to the steering input through the backstepping procedure, resulting in large steering oscillations, and \(x_1\) of Case 4 violates the time-varying asymmetric constraint at approximately 9.5 s (clip above, Fig. 22). Case 5 reduces the steering angle oscillations through \(\lambda_1\).</p>
+        <p class="section-description">To investigate the effect of the smoothed adaptive gain, Cases 4 and 5 are compared; Case 4 uses the same proposed model with \(\gamma\) instead of \(\lambda_1\) in \(x_2^d\). \(\gamma\) in Case 4 exhibits large fluctuations in response to rapidly changing constraints. These fluctuations are propagated to the steering input through the backstepping procedure, resulting in large steering oscillations, and \(x_1\) of Case 4 violates the time-varying asymmetric constraint at approximately 9.5 s (Case 4 vs Case 5 clip in <a href="#simulations">Simulations at a glance</a>, Fig. 22). Case 5 reduces the steering angle oscillations through \(\lambda_1\).</p>
         <figure class="wide-figure">
           <img src="assets/s2_gain_cmp.png?v=20261221" width="1080" height="408" alt="Gamma in Case 4 (solid) and lambda_1 in Case 5 (dashed) over 0 to 9.7 s, with a zoomed view of 7.8 to 9.7 s. Gamma in Case 4 exhibits large fluctuations, up to about 23; lambda_1 in Case 5 varies smoothly, holds near 22 and returns to a small value.">
           <figcaption>Conventional gain \(\gamma\) in Case 4 and smoothed adaptive gain \(\lambda_1\) in Case 5 (Fig. 21).</figcaption>
@@ -205,14 +224,27 @@
       </article>
     </section>
 
+    <section class="abstract-section section-space compact-section" id="abstract" aria-labelledby="abstract-title">
+      <div class="reading-width">
+        <h2 id="abstract-title">Abstract</h2>
+        <details class="data abstract-text">
+        <summary>Abstract of the manuscript</summary>
+        <p>Safe autonomous driving requires accurate lateral control to track the intended path while accounting for lane boundaries and surrounding obstacles. To achieve smooth lateral motion, the look-ahead concept is often employed in lateral control. However, safety constraints are difficult to impose directly using only the lateral position error at the look-ahead distance because the look-ahead point does not coincide with the current lateral position of the vehicle. To resolve this problem, this paper proposes a time-varying constrained adaptive lateral control method for autonomous vehicles. To explicitly impose the look-down lateral position error constraint and improve damping performance, a combined look-down/look-ahead third-order lateral dynamics model is developed. Based on the proposed model, an adaptive constraint controller is designed using a time-varying asymmetric barrier Lyapunov function to satisfy the look-down lateral position error constraint. However, in conventional time-varying asymmetric barrier Lyapunov function-based controllers, the stabilization gain depends on constraint variations. Rapid constraint changes can induce rapid variations in the control input, which may degrade the yaw stability of the vehicle. A smoothed adaptive gain is therefore proposed to improve yaw stability and damping performance by maintaining a small gain magnitude and attenuating rapid gain variations. Through co-simulations using MATLAB/Simulink and CarMaker, the proposed method was demonstrated to effectively prevent lane departure and obstacle-related constraint violations compared to previous methods, while also improving driving comfort.</p>
+        </details>
+      </div>
+    </section>
+
     <section class="page-width section-space" id="theory" aria-labelledby="theory-title">
       <h2 id="theory-title">Theory</h2>
       <article class="result-card" id="thm1" aria-labelledby="thm1-title">
         <p class="result-tag">Theorem 1</p>
         <h3 class="media-group-title" id="thm1-title">If \(\Lambda\gt B/c_v\), then for initial conditions in \(\Pi\): all closed-loop signals are UUB, and \(x_1\) remains in \(-k_b\lt x_1\lt k_a\)</h3>
-        <p class="section-description">Consider the lateral model with the extended state observer (ESO), control input and neural network (NN) weight adaptive law of the paper. For all initial conditions satisfying the set \(\Pi\) defined in Theorem 1, where \(c_v\gt0\) is a constant, all signals of the closed-loop system are uniformly ultimately bounded (UUB), and \(x_1=e_y\) remains in the set \(X:=\{x_1:-k_b\lt x_1\lt k_a\}\). The proof uses Assumptions 2 and 3, the assumption that \(|\dot\psi|\) and \(|\ddot\psi|\) are bounded, and the bounds on \(\lambda_1\) from the Appendix (\(\lambda_1\ge\gamma\) and boundedness of \(\lambda_1\)) to define compact sets on which the remaining terms are bounded. It requires the design parameters to be selected such that \(\Lambda\gt B/c_v\), where \(\Lambda\) and \(B\) are defined in the proof; under this sufficient condition, \(V\le c_v\) is an invariant set.</p>
         <p class="key-eq">\(\dot V\le-\Lambda V+B\ \ \text{for } V\le c_v\ \ (59)\quad\Longrightarrow\quad V\le V(0)\,e^{-\Lambda t}+\dfrac{B}{\Lambda},\ \ \forall t\ge0\ \ (60)\)</p>
-        <p class="section-description">The step that uses the smoothed adaptive gain is \(|\bar\gamma|\le\gamma\le\lambda_1\) (Section III-D). The Appendix gives an upper bound on \(\lambda_1\) and shows \(\gamma(t)\le\lambda_1(t)\) for all \(t\ge0\) when \(\varphi_m\le\varphi(t)\le\varphi_M\), \(\varrho(0)\gt e^{c_1\gamma(0)}\), \(\varphi_Mc_2\lt 1\) and \(\dot\gamma(t)\le\bar\gamma_M\lt\tfrac{1}{c_1}\big(\tfrac{1}{c_2}-\varphi_M\big)\).</p>
+        <details class="data theory-detail">
+        <summary>Conditions and proof outline</summary>
+        <p class="section-description">Consider the lateral model with the extended state observer (ESO), control input and neural network (NN) weight adaptive law of the paper. For all initial conditions satisfying the set \(\Pi\) defined in Theorem 1, where \(c_v\gt0\) is a constant, all signals of the closed-loop system are uniformly ultimately bounded (UUB), and \(x_1=e_y\) remains in the set \(X:=\{x_1:-k_b\lt x_1\lt k_a\}\). The proof uses Assumptions 2 and 3, the assumption that \(|\dot\psi|\) and \(|\ddot\psi|\) are bounded, and the bounds on \(\lambda_1\) from the Appendix (\(\lambda_1\ge\gamma\) and boundedness of \(\lambda_1\)) to define compact sets on which the remaining terms are bounded. It requires the design parameters to be selected such that \(\Lambda\gt B/c_v\), where \(\Lambda\) and \(B\) are defined in the proof; under this sufficient condition, \(V\le c_v\) is an invariant set.</p>
+        <p class="section-description">The step that uses the smoothed adaptive gain is \(|\bar\gamma|\le\gamma\le\lambda_1\) (Section III-D). The Appendix gives an upper bound on \(\lambda_1\) and shows \(\gamma(t)\le\lambda_1(t)\) for all \(t\ge0\) when \(\varphi_m\le\varphi(t)\le\varphi_M\), \(\varrho(0)\gt e^{c_1\gamma(0)}\), \(\varphi_Mc_2\lt 1\) and \(|\dot\gamma(t)|\le\bar\gamma_M\lt\tfrac{1}{c_1}\big(\tfrac{1}{c_2}-\varphi_M\big)\).</p>
+        </details>
       </article>
     </section>
 

@@ -6,6 +6,7 @@
 .author-notes { margin-top:4px; font-size:14px; color:var(--muted); }
 .wide-figure { margin:22px auto 6px; max-width:960px; }
 .wide-figure img { width:100%; border:1px solid var(--line); border-radius:5px; background:#fff; }
+.figure-link { display:block; }  
 .route-figure { max-width:520px; }
 .result-card .section-description { margin-bottom:14px; }
 .result-card .choice-table { margin-top:18px; }
@@ -15,5 +16,17 @@
 .key-eq { text-align:center; font-size:17px; margin:14px 0 6px; overflow-x:auto; }
 .note { color:var(--muted); font-size:15px; max-width:860px; margin:10px auto 0; text-align:center; }
 .plain-words strong { color:var(--ink); }
+details.data.more-detail { max-width:900px; margin:16px auto 0; }
+details.data.more-detail .plain-words { margin:10px auto 8px; }
+.compact-section { padding-block:48px; }
+.abstract-section details.data { margin-top:0; }
+.abstract-section details.data p { margin-top:4px; }
+.result-card details.data { margin-top:16px; }
+@media (max-width:760px) {
+  .metrics-table.compact { font-size:13px; }
+  .metrics-table.compact th, .metrics-table.compact td { padding:4px 6px; }
+  .metrics-table.compact thead th { font-size:12px; }
+  .metrics-table.compact td:first-child { white-space:normal; }
+}
 @media (max-width:760px) { .simgrid { grid-template-columns:1fr; } .result-card { padding:20px 16px; } }
 .video-shell video { height:auto; }
