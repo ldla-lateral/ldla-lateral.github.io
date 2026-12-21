@@ -18,7 +18,7 @@
     <div class="nav-inner">
       <a class="wordmark" href="#top">Look-Down/Look-Ahead Lateral Control</a>
       <nav aria-label="Main navigation">
-        <a href="#videos">Video</a><a href="#idea">Key idea</a><a href="#simulations">Simulations</a><a href="#results">Results</a><a href="#abstract">Abstract</a><a href="#theory">Theory</a><a href="#citation">Citation</a>
+        <a href="#videos">Video</a><a href="#idea">Key idea</a><a href="#simulations">Simulations</a><a href="#results">Results</a><a href="#abstract">Abstract</a><a href="#citation">Citation</a>
       </nav>
     </div>
   </header>
@@ -233,20 +233,6 @@
         <p>Safe autonomous driving requires accurate lateral control to track the intended path while accounting for lane boundaries and surrounding obstacles. To achieve smooth lateral motion, the look-ahead concept is often employed in lateral control. However, safety constraints are difficult to impose directly using only the lateral position error at the look-ahead distance because the look-ahead point does not coincide with the current lateral position of the vehicle. To resolve this problem, this paper proposes a time-varying constrained adaptive lateral control method for autonomous vehicles. To explicitly impose the look-down lateral position error constraint and improve damping performance, a combined look-down/look-ahead third-order lateral dynamics model is developed. Based on the proposed model, an adaptive constraint controller is designed using a time-varying asymmetric barrier Lyapunov function to satisfy the look-down lateral position error constraint. However, in conventional time-varying asymmetric barrier Lyapunov function-based controllers, the stabilization gain depends on constraint variations. Rapid constraint changes can induce rapid variations in the control input, which may degrade the yaw stability of the vehicle. A smoothed adaptive gain is therefore proposed to improve yaw stability and damping performance by maintaining a small gain magnitude and attenuating rapid gain variations. Through co-simulations using MATLAB/Simulink and CarMaker, the proposed method was demonstrated to effectively prevent lane departure and obstacle-related constraint violations compared to previous methods, while also improving driving comfort.</p>
         </details>
       </div>
-    </section>
-
-    <section class="page-width section-space" id="theory" aria-labelledby="theory-title">
-      <h2 id="theory-title">Theory</h2>
-      <article class="result-card" id="thm1" aria-labelledby="thm1-title">
-        <p class="result-tag">Theorem 1</p>
-        <h3 class="media-group-title" id="thm1-title">If \(\Lambda\gt B/c_v\), then for initial conditions in \(\Pi\): all closed-loop signals are UUB, and \(x_1\) remains in \(-k_b\lt x_1\lt k_a\)</h3>
-        <p class="key-eq">\(\dot V\le-\Lambda V+B\ \ \text{for } V\le c_v\ \ (59)\quad\Longrightarrow\quad V\le V(0)\,e^{-\Lambda t}+\dfrac{B}{\Lambda},\ \ \forall t\ge0\ \ (60)\)</p>
-        <details class="data theory-detail">
-        <summary>Conditions and proof outline</summary>
-        <p class="section-description">Consider the lateral model with the extended state observer (ESO), control input and neural network (NN) weight adaptive law of the paper. For all initial conditions satisfying the set \(\Pi\) defined in Theorem 1, where \(c_v\gt0\) is a constant, all signals of the closed-loop system are uniformly ultimately bounded (UUB), and \(x_1=e_y\) remains in the set \(X:=\{x_1:-k_b\lt x_1\lt k_a\}\). The proof uses Assumptions 2 and 3, the assumption that \(|\dot\psi|\) and \(|\ddot\psi|\) are bounded, and the bounds on \(\lambda_1\) from the Appendix (\(\lambda_1\ge\gamma\) and boundedness of \(\lambda_1\)) to define compact sets on which the remaining terms are bounded. It requires the design parameters to be selected such that \(\Lambda\gt B/c_v\), where \(\Lambda\) and \(B\) are defined in the proof; under this sufficient condition, \(V\le c_v\) is an invariant set.</p>
-        <p class="section-description">The step that uses the smoothed adaptive gain is \(|\bar\gamma|\le\gamma\le\lambda_1\) (Section III-D). The Appendix gives an upper bound on \(\lambda_1\) and shows \(\gamma(t)\le\lambda_1(t)\) for all \(t\ge0\) when \(\varphi_m\le\varphi(t)\le\varphi_M\), \(\varrho(0)\gt e^{c_1\gamma(0)}\), \(\varphi_Mc_2\lt 1\) and \(|\dot\gamma(t)|\le\bar\gamma_M\lt\tfrac{1}{c_1}\big(\tfrac{1}{c_2}-\varphi_M\big)\).</p>
-        </details>
-      </article>
     </section>
 
     <section class="page-width section-space" id="citation" aria-labelledby="citation-title">
