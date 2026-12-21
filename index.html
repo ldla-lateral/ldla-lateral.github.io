@@ -88,6 +88,20 @@
 
     <section class="page-width section-space experiment-section" id="simulations" aria-labelledby="sim-title">
       <h2 id="sim-title">Simulations at a glance</h2>
+      <p class="section-description">Simulations are conducted for five cases:</p>
+      <div class="choice-table">
+        <table class="metrics-table case-table">
+          <thead><tr><th>Case</th><th>Lateral dynamics model</th><th>Controller</th><th>Scenario</th></tr></thead>
+          <tbody>
+            <tr><td>Case 1</td><td>second order, based on the look-ahead distance (\(e_{yL}\))</td><td>BLF</td><td>1</td></tr>
+            <tr><td>Case 2</td><td>second order, based on the look-ahead distance (\(e_{yL}\))</td><td>previous time-varying BLF-based controller, gain \(\gamma\)</td><td>2</td></tr>
+            <tr><td>Case 3</td><td>second order, look-down lateral position error (\(e_y\))</td><td>previous time-varying BLF-based controller, gain \(\gamma\)</td><td>2</td></tr>
+            <tr><td>Case 4</td><td>proposed third order</td><td>previous time-varying BLF-based controller; \(x_2^d\) with \(\gamma\) instead of \(\lambda_1\)</td><td>2</td></tr>
+            <tr><td>Case 5 (proposed)</td><td>proposed third order</td><td>time-varying asymmetric BLF-based adaptive controller with smoothed adaptive gain \(\lambda_1\), extended state observer (ESO) and neural network (NN)</td><td>1, 2</td></tr>
+          </tbody>
+        </table>
+        <p class="table-note">Unlike Cases 2 and 3, Cases 4 and 5 incorporate input rate saturation into the controller design. Steering angle limit \(\bar u=0.6109\) rad and rate limit \(\bar\omega=0.6981\) rad/s (Table II).</p>
+      </div>
       <p class="section-description">Every simulation of the paper as a looping clip. Where a clip has a CarMaker view, it is on top and the plot below it is drawn from the simulation log at the same time; the clips marked "plots only" show the logs alone. Shaded intervals: \(x_1=e_y\) violates its constraint. Clips play while they are on screen.</p>
       <div class="media-group">
         <div class="media-group-header">
@@ -129,20 +143,7 @@
 
     <section class="page-width section-space experiment-section" id="results" aria-labelledby="results-title">
       <h2 id="results-title">Results</h2>
-      <p class="section-description">The control algorithm runs in MATLAB/Simulink, and CarMaker simulates the vehicle (Audi R8 model) and the road, with road, inertial and object sensors. When no obstacles are detected, the look-down lateral position error constraint is set to 0.6 m, considering the road width and the vehicle width. When obstacles are detected, the object sensor measures the lateral relative distance between the vehicle and the obstacle, and the time-varying asymmetric constraint is generated in real time from the object sensor data and the lane width. Simulations are conducted for five cases:</p>
-      <div class="choice-table">
-        <table class="metrics-table case-table">
-          <thead><tr><th>Case</th><th>Lateral dynamics model</th><th>Controller</th><th>Scenario</th></tr></thead>
-          <tbody>
-            <tr><td>Case 1</td><td>second order, based on the look-ahead distance (\(e_{yL}\))</td><td>BLF</td><td>1</td></tr>
-            <tr><td>Case 2</td><td>second order, based on the look-ahead distance (\(e_{yL}\))</td><td>previous time-varying BLF-based controller, gain \(\gamma\)</td><td>2</td></tr>
-            <tr><td>Case 3</td><td>second order, look-down lateral position error (\(e_y\))</td><td>previous time-varying BLF-based controller, gain \(\gamma\)</td><td>2</td></tr>
-            <tr><td>Case 4</td><td>proposed third order</td><td>previous time-varying BLF-based controller; \(x_2^d\) with \(\gamma\) instead of \(\lambda_1\)</td><td>2</td></tr>
-            <tr><td>Case 5 (proposed)</td><td>proposed third order</td><td>time-varying asymmetric BLF-based adaptive controller with smoothed adaptive gain \(\lambda_1\), extended state observer (ESO) and neural network (NN)</td><td>1, 2</td></tr>
-          </tbody>
-        </table>
-        <p class="table-note">Unlike Cases 2 and 3, Cases 4 and 5 incorporate input rate saturation into the controller design. Steering angle limit \(\bar u=0.6109\) rad and rate limit \(\bar\omega=0.6981\) rad/s (Table II).</p>
-      </div>
+      <p class="section-description">The control algorithm runs in MATLAB/Simulink, and CarMaker simulates the vehicle (Audi R8 model) and the road, with road, inertial and object sensors. When no obstacles are detected, the look-down lateral position error constraint is set to 0.6 m, considering the road width and the vehicle width. When obstacles are detected, the object sensor measures the lateral relative distance between the vehicle and the obstacle, and the time-varying asymmetric constraint is generated in real time from the object sensor data and the lane width. The five cases are defined in the table at the start of <a href="#simulations">Simulations at a glance</a>.</p>
 
       <article class="result-card" id="scenario1" aria-labelledby="s1-title">
         <p class="result-tag">Scenario 1</p>
